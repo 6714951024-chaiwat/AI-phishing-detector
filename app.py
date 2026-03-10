@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, render_template
 import pickle
 
 app = Flask(__name__)
@@ -13,15 +13,19 @@ def extract_features(url):
 
     return [[length, https, dash]]
 
+
+# หน้าเว็บหลัก
 @app.route("/")
 def home():
-    return "AI Phishing Detector Running"
+    return render_template("index.html")
 
+
+# ตรวจ phishing
 @app.route("/predict", methods=["POST"])
 def predict():
 
-    data = request.json
-    url = data["url"]
+    # รับค่าจาก form ในเว็บ
+    url = request.form["url"]
 
     features = extract_features(url)
 
@@ -29,6 +33,8 @@ def predict():
 
     result = "Phishing" if prediction == 1 else "Safe"
 
-    return jsonify({"result": result})
+    return render_template("index.html", result=result)
 
-app.run(host="0.0.0.0", port=5000)
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)
